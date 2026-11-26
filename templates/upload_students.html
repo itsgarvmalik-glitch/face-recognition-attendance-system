@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Roster | Student Attendance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap" style="gap: 12px;">
+            <div>
+                <h1 style="font-size: 1.4rem; margin-bottom: 2px;">Upload Students via Excel</h1>
+                <p style="color: var(--text-tertiary); font-size: 0.85rem; margin-bottom: 0;">
+                    Batch import or update student roster profiles from a spreadsheet.
+                </p>
+            </div>
+            <div class="d-flex" style="gap: 8px;">
+                <a href="{{ url_for('download_student_template') }}" class="btn-classy btn-secondary-classy">
+                    <i class="fa-solid fa-download mr-1"></i> Sample Template
+                </a>
+                <a href="{{ url_for('students') }}" class="btn-classy btn-secondary-classy">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Students
+                </a>
+            </div>
+        </div>
+
+        <!-- Upload Form Card -->
+        <div class="card-classy p-4 p-md-5 mb-4">
+            <form method="POST" action="{{ url_for('upload_students_excel') }}" enctype="multipart/form-data">
+                <div class="dropzone-classy mb-3" onclick="document.getElementById('excel_file').click();">
+                    <div id="dropzonePrompt">
+                        <i class="fa-regular fa-file-excel mb-2" style="font-size: 2.2rem; color: var(--text-tertiary);"></i>
+                        <div style="font-weight: 500; font-size: 0.95rem; margin-bottom: 2px;">Click to select spreadsheet</div>
+                        <p style="color: var(--text-tertiary); font-size: 0.8rem; margin-bottom: 10px;">Drag and drop or browse from your device</p>
+                        <div class="d-inline-flex" style="gap: 6px;">
+                            <span class="pill-badge pill-default">.xlsx</span>
+                            <span class="pill-badge pill-default">.xls</span>
+                            <span class="pill-badge pill-default">.csv</span>
+                        </div>
+                    </div>
+                    <div id="fileSelectedDisplay" style="display: none;">
+                        <i class="fa-solid fa-check text-success mb-2" style="font-size: 1.8rem;"></i>
+                        <div style="font-weight: 500; font-size: 0.92rem; color: #ffffff;" id="fileNameText">filename.xlsx</div>
+                        <p style="color: var(--text-tertiary); font-size: 0.78rem; margin-bottom: 0;">File selected and ready to import</p>
+                    </div>
+                </div>
+
+                <div style="height: 0; overflow: hidden;">
+                    <input type="file" name="excel_file" id="excel_file" accept=".xlsx, .xls, .csv" required onchange="handleFileSelect(this)">
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2">
+                    <a href="{{ url_for('download_student_template') }}" class="text-secondary small">
+                        <i class="fa-solid fa-file-arrow-down mr-1"></i> Download blank sample template
+                    </a>
+                    <button type="submit" class="btn-classy btn-primary-classy px-4">
+                        Upload & Import Roster
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Expected Columns Guide -->
+        <div class="card-classy p-4">
+            <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 12px; color: #ffffff;">
+                Expected Spreadsheet Columns
+            </div>
+            <div class="table-container-classy mb-3">
+                <table class="table-classy">
+                    <thead>
+                        <tr>
+                            <th>Column Header</th>
+                            <th>Requirement</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>StudentID</code></td>
+                            <td><span class="pill-badge pill-rose">Required</span></td>
+                            <td>Unique student identifier</td>
+                            <td><code>STU101</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Name</code></td>
+                            <td><span class="pill-badge pill-rose">Required</span></td>
+                            <td>Full student name</td>
+                            <td><code>Garv Malik</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Roll_No</code></td>
+                            <td><span class="pill-badge pill-rose">Required</span></td>
+                            <td>Roll number</td>
+                            <td><code>2823106</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Class</code></td>
+                            <td><span class="pill-badge pill-rose">Required</span></td>
+                            <td>Class or department</td>
+                            <td><code>CS-IV</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Photo</code></td>
+                            <td><span class="pill-badge pill-default">Optional</span></td>
+                            <td>Photo filename if already in <code>media/</code></td>
+                            <td><code>garv_2823106_sh.jpg</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Notes -->
+            <div style="color: var(--text-tertiary); font-size: 0.8rem; line-height: 1.5;">
+                <p class="mb-1">&bull; Column headers are case-insensitive (e.g. <code>StudentID</code>, <code>Student ID</code>, or <code>student_id</code>).</p>
+                <p class="mb-1">&bull; If a student with an existing <strong>StudentID</strong> is re-uploaded, their details will be updated automatically.</p>
+                <p class="mb-0">&bull; Photos can also be attached anytime on the Student Directory page after importing.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function handleFileSelect(input) {
+        const file = input.files[0];
+        if (file) {
+            document.getElementById('dropzonePrompt').style.display = 'none';
+            document.getElementById('fileSelectedDisplay').style.display = 'block';
+            document.getElementById('fileNameText').textContent = file.name;
+        }
+    }
+</script>
+{% endblock %}

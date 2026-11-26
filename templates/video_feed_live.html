@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Live Camera | Student Attendance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap: 12px;">
+            <div>
+                <div class="d-flex align-items-center mb-1" style="gap: 8px;">
+                    <span class="status-dot"></span>
+                    <h1 style="font-size: 1.4rem; margin-bottom: 0;">Live Camera Stream</h1>
+                </div>
+                <p style="color: var(--text-tertiary); font-size: 0.85rem; margin-bottom: 0;">
+                    Automatic facial recognition with CLAHE low-light boost and intruder logging.
+                </p>
+            </div>
+            
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <span class="pill-badge pill-emerald"><i class="fa-solid fa-signal mr-1"></i> Active</span>
+                <span class="pill-badge pill-default">Gate: 0.48 Strict</span>
+                <a href="{{ url_for('visitors') }}" class="btn-classy btn-secondary-classy" style="font-size: 0.8rem;">
+                    <i class="fa-solid fa-shield mr-1"></i> Visitor Logs
+                </a>
+            </div>
+        </div>
+
+        <!-- Video Viewport Card -->
+        <div class="card-classy p-3 text-center mb-4">
+            <div class="camera-container-classy" style="max-width: 100%;">
+                <img id="video_feed" 
+                     src="{{ url_for('video_feed') }}" 
+                     alt="Live Biometric Video Feed"
+                     style="width: 100%; max-width: 760px; height: auto; display: block; background: #000;">
+            </div>
+
+            <!-- Bottom Stream Control Bar -->
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 px-2 flex-wrap" 
+                 style="border-top: 1px solid var(--border-subtle); gap: 12px;">
+                <div class="d-flex align-items-center" style="gap: 8px; font-size: 0.82rem; color: var(--text-tertiary);">
+                    <span><i class="fa-solid fa-circle-info mr-1"></i> Unknown faces present for &gt;5s are archived as visitors</span>
+                </div>
+
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <a href="{{ url_for('attendance') }}" class="btn-classy btn-secondary-classy" style="font-size: 0.8rem;">
+                        <i class="fa-solid fa-clipboard-check mr-1"></i> View Attendance
+                    </a>
+                    <button class="btn-classy btn-secondary-classy" onclick="location.reload();" style="font-size: 0.8rem;">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reload
+                    </button>
+                    <a href="{{ url_for('home') }}" class="btn-classy btn-secondary-classy" style="font-size: 0.8rem;">
+                        <i class="fa-solid fa-house mr-1"></i> Home
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recognition Status Legend -->
+        <div class="row" style="row-gap: 12px;">
+            <div class="col-md-3">
+                <div class="card-classy p-3 h-100" style="border-left: 2px solid var(--accent-emerald);">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: #34d399; font-weight: 600; margin-bottom: 4px;">Green Box</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 2px;">Verified Student</div>
+                    <p style="color: var(--text-tertiary); font-size: 0.8rem; margin-bottom: 0;">Recognized enrolled student. Auto-logs attendance with screenshot.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card-classy p-3 h-100" style="border-left: 2px solid var(--accent-amber);">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: #fbbf24; font-weight: 600; margin-bottom: 4px;">Yellow Box</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 2px;">Re-Entry Logged</div>
+                    <p style="color: var(--text-tertiary); font-size: 0.8rem; margin-bottom: 0;">Student returned. Displays original check-in timestamp without duplicating.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card-classy p-3 h-100" style="border-left: 2px solid #ea580c;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: #fb923c; font-weight: 600; margin-bottom: 4px;">Orange Box</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 2px;">Unknown Presence</div>
+                    <p style="color: var(--text-tertiary); font-size: 0.8rem; margin-bottom: 0;">Face not enrolled in database. Active countdown from 5.0 seconds.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card-classy p-3 h-100" style="border-left: 2px solid var(--accent-rose);">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: #fb7185; font-weight: 600; margin-bottom: 4px;">Red Box</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 2px;">Visitor Archived</div>
+                    <p style="color: var(--text-tertiary); font-size: 0.8rem; margin-bottom: 0;">Presence exceeded 5s. Timestamped snapshot archived to visitor folder.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

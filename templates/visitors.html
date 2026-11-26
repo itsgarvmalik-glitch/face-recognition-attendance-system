@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Visitor Captures | Student Attendance System{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap" style="gap: 12px;">
+    <div>
+        <div class="d-flex align-items-center mb-1" style="gap: 8px;">
+            <h1 style="font-size: 1.4rem; margin-bottom: 0;">Visitor & Intruder Logs</h1>
+            <span class="pill-badge pill-rose">{{ visitors|length }} captures</span>
+        </div>
+        <p style="color: var(--text-tertiary); font-size: 0.85rem; margin-bottom: 0;">
+            Snapshots of unrecognized faces present in front of the camera for longer than 5 seconds.
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+        <a href="{{ url_for('live') }}" class="btn-classy btn-primary-classy">
+            <i class="fa-solid fa-video mr-1"></i> Live Scanner
+        </a>
+        {% if visitors %}
+        <form method="POST" action="{{ url_for('clear_visitor_snapshots') }}"
+              onsubmit="return confirm('Permanently delete all visitor snapshot logs?');" class="d-inline">
+            <button type="submit" class="btn-classy btn-danger-classy">
+                <i class="fa-solid fa-trash-can mr-1"></i> Clear All Logs
+            </button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('home') }}" class="btn-classy btn-secondary-classy">
+            <i class="fa-solid fa-house mr-1"></i> Home
+        </a>
+    </div>
+</div>
+
+<!-- Info Notice -->
+<div class="card-classy p-3 mb-4" style="border-left: 3px solid var(--accent-amber);">
+    <div class="d-flex align-items-center" style="gap: 10px; font-size: 0.86rem; color: var(--text-secondary);">
+        <i class="fa-solid fa-circle-info text-warning"></i>
+        <span>
+            <strong>Logging Policy:</strong> If a person stands in front of the camera for <strong>5+ seconds</strong> without matching any enrolled student in the database, a timestamped snapshot is automatically saved to the <code>Unrecognized/Visitor</code> folder.
+        </span>
+    </div>
+</div>
+
+<!-- Visitor Cards Grid -->
+{% if visitors %}
+<div class="row" style="row-gap: 18px;">
+    {% for item in visitors %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card-classy h-100 d-flex flex-column justify-content-between">
+            <div>
+                <!-- Snapshot Thumbnail -->
+                <div style="background: #000; overflow: hidden; position: relative;">
+                    <a href="{{ url_for('visitor_snapshot', filename=item.filename) }}" target="_blank" title="Click to view full image">
+                        <img src="{{ url_for('visitor_snapshot', filename=item.filename) }}" 
+                             alt="Visitor Snapshot" 
+                             style="width: 100%; height: 200px; object-fit: cover; display: block; transition: opacity 0.15s;"
+                             onmouseover="this.style.opacity='0.9';"
+                             onmouseout="this.style.opacity='1';">
+                    </a>
+                    <span class="pill-badge pill-rose position-absolute" style="top: 10px; left: 10px; font-size: 0.7rem;">
+                        5s+ Unrecognized
+                    </span>
+                    <span class="position-absolute" style="bottom: 8px; right: 10px; font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-secondary); background: rgba(0,0,0,0.7); padding: 2px 6px; border-radius: 4px;">
+                        {{ item.size_kb }} KB
+                    </span>
+                </div>
+
+                <!-- Info -->
+                <div class="p-3">
+                    <div style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500; color: #ffffff; margin-bottom: 4px;">
+                        <i class="fa-regular fa-clock text-secondary mr-1"></i> {{ item.timestamp }}
+                    </div>
+                    <div class="text-truncate" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-tertiary);" title="{{ item.filename }}">
+                        {{ item.filename }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="p-3 pt-0 d-flex justify-content-between align-items-center" style="border-top: 1px solid var(--border-subtle); padding-top: 10px !important;">
+                <a href="{{ url_for('visitor_snapshot', filename=item.filename) }}" target="_blank" class="btn-classy btn-secondary-classy py-1 px-2" style="font-size: 0.78rem;">
+                    View Full Image
+                </a>
+                <form method="POST" action="{{ url_for('delete_visitor_snapshot', filename=item.filename) }}"
+                      onsubmit="return confirm('Delete this visitor log?');" class="d-inline">
+                    <button type="submit" class="btn-classy btn-secondary-classy py-1 px-2" style="color: var(--accent-rose) !important; font-size: 0.78rem;">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="card-classy p-5 text-center my-4">
+    <div style="font-size: 2rem; color: var(--text-tertiary); margin-bottom: 12px;">
+        <i class="fa-regular fa-circle-check"></i>
+    </div>
+    <h3 style="font-size: 1.1rem; margin-bottom: 6px;">No Visitors or Intruders Logged</h3>
+    <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 18px auto; font-size: 0.88rem;">
+        No unrecognized faces have lingered in front of the camera for 5 seconds. All faces detected were recognized enrolled students.
+    </p>
+    <div class="d-flex justify-content-center" style="gap: 8px;">
+        <a href="{{ url_for('live') }}" class="btn-classy btn-primary-classy">Live Scanner</a>
+        <a href="{{ url_for('attendance') }}" class="btn-classy btn-secondary-classy">Attendance Records</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

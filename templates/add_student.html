@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Add Student | Student Attendance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap" style="gap: 12px;">
+            <div>
+                <h1 style="font-size: 1.4rem; margin-bottom: 2px;">Add Student</h1>
+                <p style="color: var(--text-tertiary); font-size: 0.85rem; margin-bottom: 0;">
+                    Register an individual student with their facial reference photo.
+                </p>
+            </div>
+            <div class="d-flex" style="gap: 8px;">
+                <a href="{{ url_for('upload_students_excel') }}" class="btn-classy btn-secondary-classy">
+                    <i class="fa-solid fa-file-excel mr-1"></i> Excel Upload
+                </a>
+                <a href="{{ url_for('students') }}" class="btn-classy btn-secondary-classy">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Students
+                </a>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card-classy p-4 p-md-5">
+            <form method="POST" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+
+                <div class="row">
+                    <!-- Student ID -->
+                    <div class="col-md-6 mb-3">
+                        <label class="label-classy" for="{{ form.studentID.id }}">Student ID</label>
+                        {{ form.studentID(class="form-control form-input-classy", placeholder="e.g. STU101") }}
+                    </div>
+
+                    <!-- Full Name -->
+                    <div class="col-md-6 mb-3">
+                        <label class="label-classy" for="{{ form.name.id }}">Full Name</label>
+                        {{ form.name(class="form-control form-input-classy", placeholder="e.g. Garv Malik") }}
+                    </div>
+
+                    <!-- Roll Number -->
+                    <div class="col-md-6 mb-3">
+                        <label class="label-classy" for="{{ form.roll_no.id }}">Roll Number</label>
+                        {{ form.roll_no(class="form-control form-input-classy", placeholder="e.g. 2823106") }}
+                    </div>
+
+                    <!-- Class Name -->
+                    <div class="col-md-6 mb-3">
+                        <label class="label-classy" for="{{ form.class_name.id }}">Class / Department</label>
+                        {{ form.class_name(class="form-control form-input-classy", placeholder="e.g. CS-IV") }}
+                    </div>
+                </div>
+
+                <!-- Photo Upload Dropzone -->
+                <div class="mb-4 mt-2">
+                    <label class="label-classy">Reference Facial Photo</label>
+                    <div class="dropzone-classy" id="photoDropzone" onclick="document.getElementById('{{ form.photo.id }}').click();">
+                        <div id="dropzoneContent">
+                            <i class="fa-regular fa-image mb-2" style="font-size: 1.8rem; color: var(--text-tertiary);"></i>
+                            <div style="font-weight: 500; font-size: 0.9rem; margin-bottom: 2px;">Click to select photo</div>
+                            <p style="color: var(--text-tertiary); font-size: 0.78rem; margin-bottom: 8px;">A clear, frontal photo is recommended.</p>
+                            <span class="pill-badge pill-default">JPG, PNG, JPEG</span>
+                        </div>
+                        <img id="imagePreview" src="#" alt="Preview" style="display: none; max-height: 160px; border-radius: var(--radius-sm); margin: 0 auto; border: 1px solid var(--border-medium);">
+                    </div>
+                    <div style="height: 0; overflow: hidden;">
+                        {{ form.photo(class="form-control-file", onchange="previewFile(this)") }}
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-between align-items-center pt-3" style="border-top: 1px solid var(--border-subtle);">
+                    <a href="{{ url_for('students') }}" class="btn-classy btn-secondary-classy">Cancel</a>
+                    <button type="submit" class="btn-classy btn-primary-classy px-4">
+                        Enroll Student
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function previewFile(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('imagePreview');
+                const content = document.getElementById('dropzoneContent');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                content.style.display = 'none';
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+{% endblock %}

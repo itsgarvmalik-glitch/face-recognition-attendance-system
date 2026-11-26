@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Student Attendance System{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-4">
+    <div class="d-flex align-items-center mb-2" style="gap: 8px;">
+        <span class="pill-badge pill-default">Overview</span>
+        <span class="pill-badge pill-emerald"><span class="status-dot mr-1"></span> All Systems Normal</span>
+    </div>
+    <h1 style="font-size: 1.85rem; margin-bottom: 6px;">Student Attendance & Recognition</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 0; font-size: 0.95rem; max-width: 640px;">
+        Automated biometric attendance logging, CLAHE low-light contrast equalization, and visitor monitoring.
+    </p>
+</div>
+
+<!-- Metrics Overview Grid -->
+<div class="row mb-5" style="row-gap: 16px;">
+    <!-- Metric 1: Enrolled Students -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card-classy stat-tile h-100">
+            <div>
+                <div class="stat-title">
+                    <span>Enrolled Students</span>
+                    <i class="fa-regular fa-user" style="font-size: 0.9rem;"></i>
+                </div>
+                <div class="stat-num">{{ total_students }}</div>
+            </div>
+            <div class="stat-meta">
+                <a href="{{ url_for('students') }}" class="text-secondary" style="font-size: 0.82rem;">
+                    View student roster <i class="fa-solid fa-arrow-right ml-1" style="font-size: 0.7rem;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metric 2: Today's Attendance -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card-classy stat-tile h-100">
+            <div>
+                <div class="stat-title">
+                    <span>Today's Attendance</span>
+                    <i class="fa-regular fa-calendar-check" style="font-size: 0.9rem;"></i>
+                </div>
+                <div class="stat-num">{{ today_attendance }}</div>
+            </div>
+            <div class="stat-meta">
+                <span class="pill-badge pill-emerald">{{ today_str }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metric 3: Visitors / Intruders -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card-classy stat-tile h-100">
+            <div>
+                <div class="stat-title">
+                    <span>Unrecognized Visitors</span>
+                    <i class="fa-regular fa-eye" style="font-size: 0.9rem;"></i>
+                </div>
+                <div class="stat-num">{{ total_visitors }}</div>
+            </div>
+            <div class="stat-meta">
+                <a href="{{ url_for('visitors') }}" class="text-secondary" style="font-size: 0.82rem;">
+                    Inspect captures <i class="fa-solid fa-arrow-right ml-1" style="font-size: 0.7rem;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metric 4: Preprocessor Status -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card-classy stat-tile h-100">
+            <div>
+                <div class="stat-title">
+                    <span>Vision Preprocessor</span>
+                    <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 0.9rem;"></i>
+                </div>
+                <div class="stat-num" style="font-size: 1.5rem; letter-spacing: -0.01em;">CLAHE Active</div>
+            </div>
+            <div class="stat-meta">
+                <span class="pill-badge pill-blue">Low-Light Enhanced</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section: Modules & Features -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 style="font-size: 1.15rem; margin-bottom: 2px;">Modules & Operations</h2>
+        <p style="color: var(--text-tertiary); font-size: 0.85rem; margin-bottom: 0;">Navigate to a system task below.</p>
+    </div>
+</div>
+
+<div class="row" style="row-gap: 16px;">
+    <!-- 1. Live Camera -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('live') }}" class="card-classy module-tile">
+            <div>
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <h3>Live Scanner</h3>
+                <p>Start camera recognition. Detects enrolled students, records attendance with screenshot, and monitors unfamiliar faces.</p>
+            </div>
+            <div class="tile-action">
+                <span>Open Scanner</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+            </div>
+        </a>
+    </div>
+
+    <!-- 2. Attendance Records -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('attendance') }}" class="card-classy module-tile">
+            <div>
+                <div class="icon-wrap">
+                    <i class="fa-regular fa-clipboard"></i>
+                </div>
+                <h3>Attendance Records</h3>
+                <p>Browse student check-in history, filter by date, view verified screenshot evidence, and download Excel (.xlsx) spreadsheets.</p>
+            </div>
+            <div class="tile-action">
+                <span>View Attendance</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+            </div>
+        </a>
+    </div>
+
+    <!-- 3. Student Roster -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('students') }}" class="card-classy module-tile">
+            <div>
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <h3>Student Directory</h3>
+                <p>Manage enrolled students, upload reference photos for face recognition, and verify identity profile information.</p>
+            </div>
+            <div class="tile-action">
+                <span>Manage Students</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+            </div>
+        </a>
+    </div>
+
+    <!-- 4. Visitor Captures -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('visitors') }}" class="card-classy module-tile">
+            <div>
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-shield"></i>
+                </div>
+                <h3>Visitor & Intruder Logs</h3>
+                <p>Review automatic snapshots of unrecognized individuals present in front of the camera for longer than 5 seconds.</p>
+            </div>
+            <div class="tile-action">
+                <span>Inspect Logs</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+            </div>
+        </a>
+    </div>
+
+    <!-- 5. Single Enrollment -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('add_student') }}" class="card-classy module-tile">
+            <div>
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h3>Add New Student</h3>
+                <p>Register a student with ID, roll number, class section, and photo. Automatically extracts 128D facial vectors.</p>
+            </div>
+            <div class="tile-action">
+                <span>Enroll Student</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+            </div>
+        </a>
+    </div>
+
+    <!-- 6. Batch Excel Upload -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('upload_students_excel') }}" class="card-classy module-tile">
+            <div>
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-file-excel"></i>
+                </div>
+                <h3>Excel Roster Upload</h3>
+                <p>Import class rosters in bulk via Excel or CSV spreadsheet, or download the formatted template to fill out.</p>
+            </div>
+            <div class="tile-action">
+                <span>Import Spreadsheet</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}
